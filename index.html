@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<title>我的運動小基地</title>
+<style>
+:root{--bg:#f6f4ef;--paper:#fff;--ink:#292a26;--muted:#777970;--green:#64816e;--pale:#eaf0e9;--line:#e9e6de;--rose:#f5e9e5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif}
+main{max-width:620px;margin:auto;padding:20px 15px 46px}.head{display:flex;justify-content:space-between;align-items:center;margin:5px 2px 16px}h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px}.tiny{font-size:11px;color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #4a3d2608}
+.pill{background:var(--pale);color:var(--green);padding:6px 10px;border-radius:99px;font-size:12px;white-space:nowrap}
+.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--muted);padding:10px 13px;border-radius:99px}.tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+button{border:0;border-radius:12px;padding:11px 13px;background:var(--green);color:white;font-weight:650;font-size:14px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button.secondary{background:var(--pale);color:var(--green)}button.ghost{background:#f2f0ea;color:var(--ink)}button.danger{background:#f6e8e5;color:#9c5145}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:#fff;font:inherit;color:var(--ink)}textarea{min-height:75px;resize:vertical}label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big{font-size:30px;font-weight:750;margin:6px 0}
+.bar{height:9px;background:#eeece6;border-radius:99px;overflow:hidden;margin:10px 0}.fill{height:100%;background:var(--green);width:0;border-radius:99px;transition:width .2s}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}.hidden{display:none!important}
+.task{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{width:20px;height:20px;accent-color:var(--green);flex:none;margin-top:2px}.task .meta{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:12px}
+.exercise{padding:12px;border:1px solid var(--line);border-radius:13px;margin:8px 0}.notice{background:#f3f0e9;padding:12px;border-radius:13px;font-size:12px;line-height:1.7;color:#625e56}.rose{background:var(--rose);padding:12px;border-radius:13px;font-size:13px;line-height:1.7}
+.reward{padding:12px;border:1px solid var(--line);border-radius:14px;margin:9px 0}.unlocked{background:#f4f7f2;border-color:#cbd9cb}
+dialog{border:0;border-radius:20px;width:calc(100% - 28px);max-width:500px;padding:20px;box-shadow:0 15px 60px #0003}dialog::backdrop{background:#211e1a66}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
+</style></head>
+<body><main>
+<header class="head"><div><h1>我的運動小基地</h1><div class="muted">今天抽一張運動任務卡吧 🌿</div></div><span class="pill">不用登入・私人紀錄</span></header>
+<section class="card">
+ <div class="row"><div><div class="muted" id="dateText"></div><div class="big"><span id="streak">0</span><span class="muted"> 天連續完成</span></div><div class="muted" id="encourage">不求完美，今天動一點就很好。</div></div><div style="font-size:38px">🌱</div></div>
+ <div class="bar"><div class="fill" id="weekBar"></div></div><div class="row tiny"><span id="weekProgress">本週完成 0 天</span><span id="cycleProgress">20 天任務循環 0/20</span></div>
+</section>
+<nav class="tabs">
+<button class="tab active" data-tab="workout">今日運動</button><button class="tab" data-tab="food">飲食打卡</button><button class="tab" data-tab="rewards">獎勵清單</button><button class="tab" data-tab="settings">設定</button>
+</nav>
+<section class="pane" id="workout">
+ <div class="card">
+  <div class="row"><h2>今日隨機任務</h2><span class="pill" id="templateCount">20 款不重複</span></div>
+  <div id="noTemplate"><div class="muted">今天還沒有抽出運動模板。按下按鈕，從 20 款任務中隨機抽一款；20 天內不重複。</div><div class="actions"><button id="drawBtn">🎲 抽出今天的運動</button></div></div>
+  <div id="templatePanel" class="hidden">
+   <div class="row"><div><div class="tiny" id="templateNumber"></div><h2 id="templateName"></h2></div><span class="pill" id="templateTime"></span></div>
+   <div class="notice" id="templateNote"></div><div id="moves"></div>
+   <div class="bar"><div class="fill" id="taskBar"></div></div><div class="row tiny"><span id="taskProgress">0 / 0 項完成</span><span id="completionStatus">尚未完成</span></div>
+   <div class="actions"><button class="secondary" id="doneBtn">完成今日任務</button><button class="ghost" id="rerollBtn">重新抽一款</button></div>
+  </div>
+ </div>
+ <div class="card"><h2>本週活動紀錄</h2><div id="weekList" class="muted"></div></div>
+ <div class="notice">安全提醒：妳目前以建立運動習慣為主。波比跳、開合跳和仰臥起坐會依初學者程度提供低衝擊或替代版本；若膝蓋、腰背或手腕疼痛，請跳過該動作。運動中不舒服就停止。</div>
+</section>
+<section class="pane hidden" id="food">
+ <div class="card"><h2>食物打卡</h2><label>餐別</label><select id="mealType"><option>早餐</option><option>午餐</option><option selected>晚餐</option><option>點心／飲料</option></select><label>食物與份量</label><textarea id="foodName" placeholder="例：櫛瓜一條、干貝滑一條、年糕一包"></textarea>
+ <div class="grid"><div><label>熱量估計 kcal（選填）</label><input id="foodKcal" type="number" min="0" placeholder="可留空"></div><div><label>份量備註</label><input id="foodPortion" placeholder="克數／品牌"></div></div>
+ <div class="actions"><button class="secondary" id="estimateBtn">粗估熱量</button><button id="saveMealBtn">新增紀錄</button></div><div class="tiny" id="estimateInfo"></div></div>
+ <div class="card"><div class="row"><h2>今天的飲食紀錄</h2><b id="foodTotal">0 kcal</b></div><div id="foodList" class="muted">尚無紀錄。</div></div>
+ <div class="card"><h2>明天的小提醒</h2><div class="muted" id="foodAdvice">記錄餐點後，會提供均衡飲食建議。無須因某一餐吃多而挨餓補償。</div></div>
+ <div class="notice">熱量僅能依妳輸入的份量粗估，品牌、重量、油量都會影響結果。若要精準一點，請填食品重量或包裝營養標示。</div>
+</section>
+<section class="pane hidden" id="rewards">
+ <div class="card"><h2>達成目標，獎勵自己 🎁</h2><div class="muted">連續完成運動任務達到指定天數，就能解鎖獎勵。</div><div id="rewardList"></div></div>
+ <div class="card"><h2>新增自己的獎勵</h2><label>連續完成幾天</label><input type="number" id="rewardDays" min="1" value="3"><label>獎勵細節</label><input id="rewardName" placeholder="例：青山－水蜜桃春青，一分糖微冰"><label>類型</label><select id="rewardType"><option>飲料／小點</option><option>存下 100 元</option><option>SVT 週邊</option><option>再安排一次喜歡的運動</option><option>其他</option></select><div class="actions"><button id="addRewardBtn">新增獎勵</button></div></div>
+</section>
+<section class="pane hidden" id="settings">
+ <div class="card"><h2>起床與睡覺時間</h2><div class="grid"><div><label>起床</label><input type="time" id="wakeTime" value="07:30"></div><div><label>睡覺</label><input type="time" id="sleepTime" value="23:00"></div></div><label>出門上班（選填）</label><input type="time" id="leaveTime" value="09:00"><div class="actions"><button id="routineBtn">產生健康作息</button></div><div id="routineOutput" class="muted" style="margin-top:12px"></div></div>
+ <div class="card"><h2>20 天任務循環</h2><div class="muted">系統會把 20 款模板洗牌，抽過的先不重複；抽完 20 款後會重新洗牌。每天首次抽取會自動記住當天任務。</div><div class="actions"><button class="secondary" id="resetCycleBtn">重新洗牌 20 天任務</button></div></div>
+ <div class="card"><h2>資料備份</h2><div class="muted">資料存在這台裝置的瀏覽器。換手機或清除網站資料前，建議先匯出備份。</div><div class="actions"><button class="secondary" id="exportBtn">匯出備份</button><button class="ghost" id="importBtn">匯入備份</button><input class="hidden" id="importFile" type="file" accept="application/json"></div></div>
+</section>
+<footer>獨立網頁版・不需 ChatGPT 登入・不連接外部帳號</footer>
+</main>
+<dialog id="infoDialog"><h2 id="dialogTitle">提醒</h2><div id="dialogText" class="muted"></div><div class="actions"><button id="dialogClose">知道了</button></div></dialog>
+<script>
+"use strict";
+const TEMPLATES=[
+ {name:"貓牛式＋山式",time:10,note:"溫和活動脊椎與站姿，適合舒緩久坐。",moves:[["貓牛式",8,"慢慢配合呼吸，不要硬壓腰背"],["山式站姿",2,"雙腳踩穩，肩膀放鬆，感受身體延伸"]]},
+ {name:"嬰兒式＋橋式",time:12,note:"伸展與臀部啟動交替。",moves:[["嬰兒式",3,"膝蓋不舒服可在臀部下墊枕頭"],["臀橋",10,"每次頂端停 2 秒，避免拱腰"]]},
+ {name:"核心入門日",time:10,note:"以控制為主，不追求速度。",moves:[["仰臥捲腹",10,"做 10–20 下；不要拉扯脖子，可用小幅度捲腹"]]},
+ {name:"低衝擊開合跳",time:8,note:"初學者先用踏步開合，不必跳躍。",moves:[["低衝擊開合步",3,"左右交替踏出，手臂自然上舉"],["原地踏步",5,"持續活動，能說話但稍微喘即可"]]},
+ {name:"波比跳入門",time:8,note:"完整波比跳強度較高，先用不跳、不做伏地挺身的版本。",moves:[["椅子輔助波比",5,"手扶穩固椅面，雙腳輪流後踏再收回，做 5–8 次"],["站姿深呼吸",3,"慢慢恢復呼吸"]]},
+ {name:"臀腿啟動",time:12,note:"動作慢、膝蓋方向對準腳尖。",moves:[["椅子深蹲",3,"8–12 下，臀部輕碰椅面"],["臀橋",3,"10–12 下"],["側躺抬腿",3,"左右各 10 下"]]},
+ {name:"站姿全身伸展",time:10,note:"適合忙碌或比較疲累的一天。",moves:[["山式伸展",2,"站穩並伸展手臂"],["站姿側彎",3,"左右各 20 秒"],["小腿伸展",3,"左右各 30 秒"],["肩膀繞圈",2,"前後各 10 圈"]]},
+ {name:"鳥狗式＋死蟲式",time:12,note:"核心穩定，保持自然呼吸。",moves:[["鳥狗式",5,"左右各 8 下，骨盆保持穩定"],["死蟲式",5,"左右交替 8–10 下，腰背舒服為主"]]},
+ {name:"上半身舒展",time:10,note:"讓胸口打開，減少久坐僵硬感。",moves:[["靠牆伏地挺身",4,"8–12 下，身體保持一直線"],["肩胛後收",3,"停留 3 秒，做 10 次"],["胸口伸展",3,"每次 20–30 秒"]]},
+ {name:"平衡與核心",time:10,note:"靠近牆面練習，安全優先。",moves:[["單腳站立",3,"左右各 20 秒，必要時扶牆"],["站姿抬膝",3,"左右各 10 次"],["站姿腹部收緊",2,"自然呼吸，維持 10 秒數次"]]},
+ {name:"瑜伽放鬆流",time:12,note:"每個姿勢以舒服、可呼吸為準。",moves:[["貓牛式",3,"配合呼吸"],["下犬式",3,"膝蓋可微彎"],["低弓箭步",4,"左右各 30 秒"],["嬰兒式",2,"放鬆肩背"]]},
+ {name:"手臂與肩背",time:10,note:"不用器材，控制動作速度。",moves:[["靠牆伏地挺身",4,"8–12 下"],["手臂畫圈",2,"前後各 30 秒"],["俯身 W 夾背",4,"站姿微彎髖，手肘往後夾 10 次"]]},
+ {name:"臀部線條",time:12,note:"臀部發力，不要用下背代償。",moves:[["臀橋",4,"12 下"],["蚌殼式",4,"左右各 12 下"],["站姿後抬腿",4,"左右各 10 下，扶穩桌椅"]]},
+ {name:"核心溫和日",time:10,note:"不需要做大量仰臥起坐。",moves:[["死蟲式",4,"左右各 8 下"],["仰臥骨盆後傾",3,"10–12 下"],["膝蓋平板式",3,"維持 10–20 秒，腰背不舒服就停止"]]},
+ {name:"有氧踏步",time:12,note:"選擇低衝擊版本，依體力調整。",moves:[["原地快走",4,"手臂自然擺動"],["左右點步",4,"左右交替踏出"],["站姿抬膝",4,"左右交替，保持穩定"]]},
+ {name:"全身肌力小循環",time:15,note:"初期各動作一輪即可，動作品質比數量重要。",moves:[["椅子深蹲",4,"8–10 下"],["靠牆伏地挺身",4,"8–10 下"],["鳥狗式",4,"左右各 8 下"],["臀橋",3,"10 下"]]},
+ {name:"脊椎活動日",time:10,note:"動作溫和，避免彈震或硬拉。",moves:[["貓牛式",3,"6–8 次"],["胸椎旋轉",3,"左右各 6 次"],["嬰兒式",2,"舒服停留"],["站姿側伸展",2,"左右各 20 秒"]]},
+ {name:"舞動一下",time:12,note:"播放喜歡的音樂，選擇不會撞到家具的空間。",moves:[["自由舞動",8,"依體力活動，不必追求強度"],["小腿與大腿伸展",4,"溫和收操"]]},
+ {name:"階梯式低衝擊",time:10,note:"不跳躍也能增加活動量。",moves:[["側向踏步",3,"左右交替"],["半蹲站起",3,"小幅度即可"],["原地踏步",4,"維持穩定呼吸"]]},
+ {name:"恢復與伸展",time:8,note:"恢復日也算完成照顧自己的任務。",moves:[["嬰兒式",2,"放鬆背部"],["仰躺抱膝",2,"左右或雙膝，腰背舒服為主"],["小腿伸展",2,"左右各 30 秒"],["深呼吸",2,"慢慢吸氣吐氣"]]}
+];
+const $=id=>document.getElementById(id), today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
+let state=read("fitnessStandaloneV3",{deck:shuffle([...Array(20).keys()]),cursor:0,days:{},meals:{},rewards:[{days:3,name:"青山－水蜜桃春青，一分糖微冰",type:"飲料／小點",claimed:false},{days:5,name:"存下 100 元",type:"存錢",claimed:false},{days:7,name:"SVT 週邊 × 1（預算內）",type:"SVT 週邊",claimed:false}],wake:"07:30",sleep:"23:00",leave:"09:00"});
+let current=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function persist(){localStorage.setItem("fitnessStandaloneV3",JSON.stringify(state))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function show(title,msg){$("dialogTitle").textContent=title;$("dialogText").textContent=msg;$("infoDialog").showModal()}
+$("dialogClose").onclick=()=>$("infoDialog").close();
+function getToday(){return state.days[today()]||null}
+function draw(){if(state.cursor>=state.deck.length){state.deck=shuffle([...Array(20).keys()]);state.cursor=0}let idx=state.deck[state.cursor++];state.days[today()]={idx,checks:[],done:false};persist();render()}
+function renderWorkout(){let d=getToday();$("dateText").textContent=new Intl.DateTimeFormat("zh-TW",{month:"long",day:"numeric",weekday:"long"}).format(new Date());$("noTemplate").classList.toggle("hidden",!!d);$("templatePanel").classList.toggle("hidden",!d);if(d){let t=TEMPLATES[d.idx];$("templateNumber").textContent=`第 ${d.idx+1} 款模板・今日隨機抽選`;$("templateName").textContent=t.name;$("templateTime").textContent=`約 ${t.time} 分鐘`;$("templateNote").textContent=t.note;$("moves").innerHTML=t.moves.map((m,i)=>`<div class="task"><input type="checkbox" data-move="${i}" ${d.checks.includes(i)?"checked":""}><div style="flex:1"><strong>${esc(m[0])}</strong><div class="tiny">${esc(m[2])}</div></div><span class="meta">${m[1]} 分</span></div>`).join("");document.querySelectorAll("[data-move]").forEach(c=>c.onchange=()=>{let x=getToday();x.checks=c.checked?[...x.checks,+c.dataset.move]:x.checks.filter(v=>v!==+c.dataset.move);persist();render()});let pct=d.checks.length/t.moves.length*100;$("taskBar").style.width=pct+"%";$("taskProgress").textContent=`${d.checks.length} / ${t.moves.length} 項完成`;$("completionStatus").textContent=d.done?"今日完成 🎉":pct===100?"全部勾選了，按完成任務即可":"持續加油";$("doneBtn").disabled=d.done;$("doneBtn").textContent=d.done?"已完成今日任務":"完成今日任務";$("rerollBtn").disabled=d.done}
+let dates=last7();$("weekList").innerHTML=dates.map(x=>{let z=state.days[x],t=z?TEMPLATES[z.idx].name:"尚未抽卡";return `<div class="row" style="padding:6px 0"><span>${x.slice(5)}</span><span>${esc(t)}</span><span class="pill">${z?.done?"完成":z?"進行中":"—"}</span></div>`}).join("")}
+function last7(){let a=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);a.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`)}return a}
+function completedDates(){return Object.keys(state.days).filter(k=>state.days[k].done).sort()}
+function streak(){let n=0,d=new Date();if(!state.days[today()]?.done)d.setDate(d.getDate()-1);for(let i=0;i<366;i++){let k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;if(!state.days[k]?.done)break;n++;d.setDate(d.getDate()-1)}return n}
+function renderTop(){let s=streak(),week=last7().filter(k=>state.days[k]?.done).length;$("streak").textContent=s;$("encourage").textContent=s>=3?"妳已經累積好幾天了！也記得安排恢復日。":"不用完美，持續回來就很棒。";$("weekProgress").textContent=`本週完成 ${week} 天`;$("weekBar").style.width=Math.min(100,week/5*100)+"%";$("cycleProgress").textContent=`本輪已抽 ${state.cursor}/20 款`}
+function renderRewards(){let s=streak();$("rewardList").innerHTML=state.rewards.map((r,i)=>{let ok=s>=r.days;return `<div class="reward ${ok?"unlocked":""}"><div class="row"><strong>${esc(r.name)}</strong><span class="pill">${r.claimed?"已領取":ok?"已解鎖":`連續 ${r.days} 天`}</span></div><div class="tiny">${esc(r.type)}・${ok?"可以獎勵自己囉":`還差 ${r.days-s} 天`}</div>${ok&&!r.claimed?`<div class="actions"><button data-claim="${i}">領取獎勵</button></div>`:""}</div>`}).join("");document.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>{state.rewards[+b.dataset.claim].claimed=true;persist();render()})}
+function renderFood(){let a=state.meals[today()]||[];$("foodList").innerHTML=a.length?a.map((m,i)=>`<div class="task"><div style="flex:1"><strong>${esc(m.type)}｜${esc(m.name)}</strong><div class="tiny">${esc(m.portion)}</div></div><b>${m.kcal||"未估"} kcal</b><button class="danger" data-del="${i}">刪除</button></div>`).join(""):"尚無紀錄。";$("foodTotal").textContent=a.reduce((s,m)=>s+(+m.kcal||0),0)+" kcal";$("foodAdvice").textContent=a.length?"明天回到均衡三餐即可：每餐安排蛋白質、蔬菜與適量主食，依飢餓感調整；不需要刻意挨餓補償。":"記錄餐點後，這裡會提醒妳均衡飲食。";document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{a.splice(+b.dataset.del,1);state.meals[today()]=a;persist();renderFood()})}
+function render(){renderTop();renderWorkout();renderRewards();renderFood()}
+$("drawBtn").onclick=draw;$("rerollBtn").onclick=()=>{if(confirm("重新抽選會放棄今天目前這張任務卡，並消耗下一張模板。確定嗎？"))draw()};
+$("doneBtn").onclick=()=>{let d=getToday(),t=TEMPLATES[d.idx];if(d.checks.length<t.moves.length){show("還有動作未勾選","完成所有項目或依身體狀況跳過不適合的動作；不用勉強。");return}d.done=true;persist();render();show("今日任務完成！","太棒了！今天有照顧自己。看看有沒有解鎖新的小獎勵吧。")};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("hidden",p.id!==b.dataset.tab))});
+$("addRewardBtn").onclick=()=>{let n=$("rewardName").value.trim(),days=Math.max(1,+$("rewardDays").value||1);if(!n){show("還差一點點","請先輸入獎勵內容。");return}state.rewards.push({days,name:n,type:$("rewardType").value,claimed:false});$("rewardName").value="";persist();renderRewards()};
+$("estimateBtn").onclick=()=>{let s=$("foodName").value,k=0,notes=[];if(/櫛瓜|節瓜/.test(s)){k+=35;notes.push("櫛瓜約 35 kcal")}if(/干貝滑/.test(s)){k+=160;notes.push("干貝滑暫估 160 kcal，依重量及配方差異很大")}if(/牛油|奶油|牛排油/.test(s)){k+=45;notes.push("油脂暫以 1 茶匙約 45 kcal")}if(/年糕/.test(s)){k+=350;notes.push("年糕暫估 350 kcal，請以包裝標示為準")}if(k){$("foodKcal").value=k;$("estimateInfo").textContent=`非常粗略估計約 ${k} kcal。${notes.join("；")}。實際誤差可能很大。`}else $("estimateInfo").textContent="無法由描述可靠判斷，請補重量或包裝標示，也可自行輸入估計值。"};
+$("saveMealBtn").onclick=()=>{let n=$("foodName").value.trim();if(!n){show("請輸入餐點","先寫下今天吃了什麼，再儲存紀錄。");return}let a=state.meals[today()]||[];a.push({type:$("mealType").value,name:n,kcal:$("foodKcal").value,portion:$("foodPortion").value});state.meals[today()]=a;persist();$("foodName").value="";$("foodKcal").value="";$("foodPortion").value="";renderFood();show("已新增飲食紀錄","已儲存到這台裝置的瀏覽器。")};
+$("routineBtn").onclick=()=>{let w=$("wakeTime").value,s=$("sleepTime").value,l=$("leaveTime").value;state.wake=w;state.sleep=s;state.leave=l;persist();let add=(t,m)=>{let [h,n]=t.split(":").map(Number),d=new Date();d.setHours(h,n+m);return d.toTimeString().slice(0,5)};$("routineOutput").innerHTML=[["起床",w,"喝水、拉開窗簾"],["起床後",add(w,5),"活動肩頸或簡單伸展"],["早餐","依出門時間安排","蛋白質＋主食＋水果／蔬菜"],["午餐","中午","蔬菜、蛋白質與適量主食"],["下午","工作空檔","起身走動、補水"],["晚餐","下班後","正常吃一餐，避免刻意挨餓"],["運動","晚餐後或方便時","抽取今日任務卡，依體力調整"],["睡前","睡前 30 分鐘","放慢節奏，準備睡覺"]].map(x=>`<div class="task"><b style="min-width:78px">${x[1]}</b><div><strong>${x[0]}</strong><div class="tiny">${x[2]}</div></div></div>`).join("")+`<div class="tiny">預計出門 ${l}・目標睡覺 ${s}。依實際通勤與工作時間調整。</div>`};
+$("resetCycleBtn").onclick=()=>{if(confirm("重新洗牌會重設抽卡順序，但不刪除已完成的歷史紀錄。確定嗎？")){state.deck=shuffle([...Array(20).keys()]);state.cursor=0;persist();show("已重新洗牌","下一次抽卡會從新的隨機順序開始。");renderTop()}};
+$("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download="my-fitness-backup.json";a.click();URL.revokeObjectURL(u)};
+$("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!v.days||!v.deck)throw Error();state=v;persist();render();show("匯入成功","備份資料已載入。")}catch(err){show("匯入失敗","檔案格式不正確，請選擇本網站匯出的 JSON 備份。")}};
+render();
+</script></body></html>
